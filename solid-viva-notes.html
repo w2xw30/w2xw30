@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLID viva notes</title>
+<meta name="claude:search" content="Study notes for a Java viva on the SOLID principles, composition and aggregation. Each topic has a line to say aloud and side-by-side code that breaks and follows the rule, plus a comparison table and tap-to-reveal practice questions. Clean, mobile-friendly revision sheet or cheat sheet.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#12161c);--card:light-dark(#fff,#1a2029);--ink:light-dark(#1d2430,#e6eaf0);--mute:light-dark(#5b6575,#a0aabb);--line:light-dark(#dce1e8,#303947);--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1b7a43,#6fd69a);--accent:light-dark(#2456b8,#8fb4ff);--say:light-dark(#e9effb,#1f2c45);--code:light-dark(#fbfcfd,#141920);--kw:light-dark(#8430a8,#d3a0f0);--str:light-dark(#1b7a43,#8fdcae);--com:light-dark(#5b6575,#8c97a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:4px 18px;overflow-x:auto;padding:12px 20px;font-size:15px;white-space:nowrap}
+a{color:var(--accent)}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+main{max-width:1160px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px}
+h2{font-size:26px;line-height:1.25;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 8px}
+section{margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
+p{max-width:75ch;margin:0 0 14px}
+.say{background:var(--say);border-radius:8px;padding:14px 18px;margin:0 0 20px;max-width:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.pair>div{min-width:0}
+.bad h3{color:var(--bad)}.good h3{color:var(--good)}
+pre{margin:0 0 12px;padding:16px;background:var(--code);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:14px/1.55 Consolas,"Cascadia Mono",monospace;tab-size:4}
+.bad pre{border-top:3px solid var(--bad)}.good pre{border-top:3px solid var(--good)}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
+.pair ul{margin:0 0 14px;padding-left:20px}.pair li{margin-bottom:8px}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--com);font-style:italic}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:16px}
+th,td{border:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 2px}
+@media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr);gap:28px}h1{font-size:28px}}
+@media(max-width:600px){
+body{font-size:16px;-webkit-text-size-adjust:100%}
+nav{padding:0 8px;gap:0;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;min-width:44px;min-height:48px;padding:0 12px;display:flex;align-items:center;justify-content:center}
+main{padding:22px 16px 64px}
+section{margin-top:36px;padding-top:24px}
+h2{font-size:22px}
+.say{padding:12px 14px}
+pre{padding:12px;font-size:12px}
+table{font-size:14px}th,td{padding:8px 7px}
+.sum tr:first-child{display:none}
+.sum tr{display:grid;grid-template-columns:36px minmax(0,1fr);padding:12px;border-bottom:1px solid var(--line)}
+.sum td{border:0;padding:0;grid-column:2}
+.sum td:first-child{grid-column:1;grid-row:1/span 3;font-size:24px;font-weight:700;line-height:1.1;color:var(--accent)}
+.sum td:nth-child(2){font-weight:600}
+.sum td:nth-child(4){color:var(--mute)}
+.sum td:nth-child(4)::before{content:"Example: "}
+details{padding:0 14px}summary{padding:13px 0}details p{margin:0 0 14px}
+}
+@media print{nav{display:none}section{break-inside:auto}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<nav>
+<a href="#s">S</a><a href="#o">O</a><a href="#l">L</a><a href="#i">I</a><a href="#d">D</a>
+<a href="#comp">Composition</a><a href="#agg">Aggregation</a><a href="#diff">Difference</a><a href="#qa">Viva questions</a>
+</nav>
+<main>
+<h1>SOLID, Composition and Aggregation</h1>
+<p>For each topic: read the blue box out loud until you can say it without looking, then explain the code in your own words.</p>
+
+<div class="scroll"><table class="sum">
+<tr><th>Letter</th><th>Principle</th><th>Remember it as</th><th>Example here</th></tr>
+<tr><td>S</td><td>Single Responsibility</td><td>One class, one job</td><td>Student</td></tr>
+<tr><td>O</td><td>Open/Closed</td><td>Add new code, don't edit old code</td><td>Discount</td></tr>
+<tr><td>L</td><td>Liskov Substitution</td><td>A child must work wherever its parent works</td><td>Bird and Penguin</td></tr>
+<tr><td>I</td><td>Interface Segregation</td><td>Small interfaces, not one fat one</td><td>Human and Robot</td></tr>
+<tr><td>D</td><td>Dependency Inversion</td><td>Depend on interfaces, not concrete classes</td><td>Notification</td></tr>
+</table></div>
+<p style="margin-top:16px"><strong>Why SOLID?</strong> It is a set of five object-oriented design principles that make code easier to change, test and reuse.</p>
+
+<section id="s">
+<h2>S: Single Responsibility Principle</h2>
+<p class="say"><strong>Say this:</strong> A class should have only one reason to change, which means it should do only one job.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Violates SRP</h3>
+<pre data-name="s_bad">class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    // Job 1: student logic
+    boolean hasPassed() {
+        return marks >= 40;
+    }
+
+    // Job 2: printing
+    void printReport() {
+        System.out.println(name + ": " + marks);
+    }
+
+    // Job 3: saving
+    void saveToDatabase() {
+        System.out.println("Saving " + name);
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> changing the report format or the database both force you to edit <code>Student</code>. Together with the pass rule, that is three reasons to change.</p>
+<ul>
+<li><strong>Risky edits:</strong> while changing <code>saveToDatabase()</code> you could accidentally break <code>hasPassed()</code>, because they sit in the same class.</li>
+<li><strong>Hard to reuse:</strong> if you also want to print a teacher's report, you can't reuse the printing code. It is locked inside <code>Student</code>.</li>
+<li><strong>Hard to test:</strong> with a real database, even a test of the simple pass rule would involve a class full of database code.</li>
+<li><strong>Real life:</strong> it is like one person being the student, the printer operator and the record keeper.</li>
+</ul></div>
+<div class="good"><h3>✓ Follows SRP</h3>
+<pre data-name="s_good">class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    boolean hasPassed() {
+        return marks >= 40;
+    }
+}
+
+class ReportPrinter {
+    void print(Student s) {
+        System.out.println(s.name + ": " + s.marks);
+    }
+}
+
+class StudentRepository {
+    void save(Student s) {
+        System.out.println("Saving " + s.name);
+    }
+}</pre>
+<p><strong>How it works:</strong> each class has one job. A new report format only touches <code>ReportPrinter</code>.</p>
+<ul>
+<li><strong><code>Student</code></strong> holds the student's data and the pass rule. It changes only if the rules about students change.</li>
+<li><strong><code>ReportPrinter</code></strong> receives a <code>Student</code> object and prints it. It changes only if the report changes.</li>
+<li><strong><code>StudentRepository</code></strong> receives a <code>Student</code> object and saves it. It changes only if the storage changes.</li>
+<li><strong>Result:</strong> when something goes wrong with saving, you know exactly which class to open, and the other two stay untouched.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="o">
+<h2>O: Open/Closed Principle</h2>
+<p class="say"><strong>Say this:</strong> Classes should be open for extension but closed for modification. I should be able to add new behaviour without changing code that already works.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Violates OCP</h3>
+<pre data-name="o_bad">class PriceCalculator {
+    double finalPrice(String type, double price) {
+        if (type.equals("student")) {
+            return price * 0.80;
+        } else if (type.equals("festival")) {
+            return price * 0.70;
+        }
+        // new discount? must edit this method
+        return price;
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> every new discount means editing this tested method, which could break the old discounts.</p>
+<ul>
+<li><strong>It keeps growing:</strong> ten discounts means ten <code>if-else</code> branches in one method.</li>
+<li><strong>Everything needs retesting:</strong> adding a staff discount touches the same method that handles student and festival discounts, so you must check all of them again.</li>
+<li><strong>Typos hide:</strong> passing <code>"studnet"</code> compiles fine but silently gives no discount, because the type is just a string.</li>
+<li><strong>How to spot it:</strong> a long <code>if-else</code> or <code>switch</code> that checks a "type" is the usual sign of an OCP violation.</li>
+</ul></div>
+<div class="good"><h3>✓ Follows OCP</h3>
+<pre data-name="o_good">interface Discount {
+    double apply(double price);
+}
+
+class StudentDiscount implements Discount {
+    public double apply(double price) {
+        return price * 0.80;
+    }
+}
+
+class FestivalDiscount implements Discount {
+    public double apply(double price) {
+        return price * 0.70;
+    }
+}
+
+class PriceCalculator {
+    double finalPrice(Discount d, double price) {
+        return d.apply(price);
+    }
+}</pre>
+<p><strong>How it works:</strong> to add a staff discount, create <code>StaffDiscount implements Discount</code>. <code>PriceCalculator</code> never changes. This uses polymorphism.</p>
+<ul>
+<li><strong>Step 1:</strong> the <code>Discount</code> interface makes a rule: every discount must have an <code>apply()</code> method.</li>
+<li><strong>Step 2:</strong> each discount class writes its own version of <code>apply()</code>.</li>
+<li><strong>Step 3:</strong> <code>PriceCalculator</code> calls <code>d.apply(price)</code> without knowing which discount it has. Java picks the correct version at runtime.</li>
+<li><strong>Example:</strong> <code>finalPrice(new StudentDiscount(), 1000)</code> gives 800, and with <code>new FestivalDiscount()</code> it gives 700.</li>
+<li><strong>Open and closed:</strong> open because you can add new discount classes, closed because the calculator is not edited.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="l">
+<h2>L: Liskov Substitution Principle</h2>
+<p class="say"><strong>Say this:</strong> An object of a child class should be able to replace an object of its parent class without breaking the program.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Violates LSP</h3>
+<pre data-name="l_bad">class Bird {
+    void fly() {
+        System.out.println("Flying");
+    }
+}
+
+class Sparrow extends Bird { }
+
+class Penguin extends Bird {
+    @Override
+    void fly() {
+        throw new UnsupportedOperationException(
+            "Penguins can't fly");
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        Bird b = new Penguin();
+        b.fly();   // compiles, but crashes!
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> <code>Bird</code> promises that it can fly. <code>Penguin</code> breaks that promise, so it cannot stand in for its parent.</p>
+<ul>
+<li><strong>The compiler can't help:</strong> <code>b</code> has type <code>Bird</code>, and <code>Bird</code> has <code>fly()</code>, so the code compiles. The error only appears when the program runs.</li>
+<li><strong>Other code breaks:</strong> a method like <code>makeItFly(Bird b)</code> works with a Sparrow but crashes when someone passes a Penguin.</li>
+<li><strong>It leads to ugly fixes:</strong> you would start writing <code>if (b instanceof Penguin)</code> everywhere, which also violates OCP.</li>
+<li><strong>Root cause:</strong> a penguin is a bird in biology, but in this code <code>Bird</code> means "something that can fly". The inheritance is designed wrongly.</li>
+</ul></div>
+<div class="good"><h3>✓ Follows LSP</h3>
+<pre data-name="l_good">class Bird {
+    void eat() {
+        System.out.println("Eating");
+    }
+}
+
+class FlyingBird extends Bird {
+    void fly() {
+        System.out.println("Flying");
+    }
+}
+
+class Sparrow extends FlyingBird { }
+
+class Penguin extends Bird { }
+
+class Main {
+    public static void main(String[] args) {
+        Bird b = new Penguin();
+        b.eat();             // works
+
+        FlyingBird f = new Sparrow();
+        f.fly();             // works
+    }
+}</pre>
+<p><strong>How it works:</strong> <code>Bird</code> only promises what every bird can do. <code>new Penguin().fly()</code> is now a compile error instead of a crash.</p>
+<ul>
+<li><strong><code>Bird</code></strong> keeps only <code>eat()</code>, which is true for every bird.</li>
+<li><strong><code>FlyingBird</code></strong> adds <code>fly()</code>, so only birds that can really fly extend it.</li>
+<li><strong>Substitution now works:</strong> any <code>Bird</code> variable can hold a Sparrow or a Penguin, and <code>eat()</code> works for both. Any <code>FlyingBird</code> variable can safely call <code>fly()</code>.</li>
+<li><strong>Errors are caught early:</strong> a mistake now shows up while you are writing code, not when the user is running the program.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="i">
+<h2>I: Interface Segregation Principle</h2>
+<p class="say"><strong>Say this:</strong> A class should not be forced to implement methods it does not use. Many small interfaces are better than one big interface.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Violates ISP</h3>
+<pre data-name="i_bad">interface Worker {
+    void work();
+    void eat();
+}
+
+class Human implements Worker {
+    public void work() {
+        System.out.println("Human working");
+    }
+    public void eat() {
+        System.out.println("Human eating");
+    }
+}
+
+class Robot implements Worker {
+    public void work() {
+        System.out.println("Robot working");
+    }
+    public void eat() {
+        // forced to write this, but useless
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> a robot does not eat, but the fat interface forces it to have <code>eat()</code>.</p>
+<ul>
+<li><strong>Why it is forced:</strong> in Java, a normal class must implement every abstract method of its interface, otherwise it does not compile.</li>
+<li><strong>It is misleading:</strong> anyone can call <code>robot.eat()</code>. It looks valid, but nothing happens.</li>
+<li><strong>Changes spread:</strong> if you add <code>sleep()</code> to <code>Worker</code>, then <code>Robot</code> must be edited too, even though robots don't sleep.</li>
+<li><strong>How to spot it:</strong> empty methods, or methods that only throw an exception, usually mean the interface is too big.</li>
+</ul></div>
+<div class="good"><h3>✓ Follows ISP</h3>
+<pre data-name="i_good">interface Workable {
+    void work();
+}
+
+interface Eatable {
+    void eat();
+}
+
+class Human implements Workable, Eatable {
+    public void work() {
+        System.out.println("Human working");
+    }
+    public void eat() {
+        System.out.println("Human eating");
+    }
+}
+
+class Robot implements Workable {
+    public void work() {
+        System.out.println("Robot working");
+    }
+}</pre>
+<p><strong>How it works:</strong> each class implements only what it needs. Java allows this because a class can implement multiple interfaces.</p>
+<ul>
+<li><strong>Split by ability:</strong> the big <code>Worker</code> interface becomes <code>Workable</code> and <code>Eatable</code>, one ability each.</li>
+<li><strong><code>Human</code></strong> does both, so it implements both, separated by a comma.</li>
+<li><strong><code>Robot</code></strong> only works, so it implements only <code>Workable</code>. Calling <code>robot.eat()</code> is now a compile error.</li>
+<li><strong>Changes stay small:</strong> adding a method to <code>Eatable</code> affects <code>Human</code> but never <code>Robot</code>.</li>
+<li><strong>Still flexible:</strong> a <code>Workable</code> variable can hold a Human or a Robot, so both can be given work in the same way.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="d">
+<h2>D: Dependency Inversion Principle</h2>
+<p class="say"><strong>Say this:</strong> High-level classes should not depend on low-level classes. Both should depend on abstractions, such as an interface.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Violates DIP</h3>
+<pre data-name="d_bad">class EmailSender {
+    void send(String msg) {
+        System.out.println("Email: " + msg);
+    }
+}
+
+class NotificationService {
+    // stuck with email forever
+    private EmailSender sender = new EmailSender();
+
+    void notifyUser(String msg) {
+        sender.send(msg);
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> to use SMS you must edit <code>NotificationService</code>. The two classes are tightly coupled.</p>
+<ul>
+<li><strong>Who is who:</strong> <code>NotificationService</code> is high-level because it decides what should happen. <code>EmailSender</code> is low-level because it does the detailed work.</li>
+<li><strong>The problem line:</strong> <code>new EmailSender()</code> inside the service fixes the choice permanently. Nobody outside can change it.</li>
+<li><strong>Changes travel upward:</strong> if the <code>EmailSender</code> constructor or method changes, the important high-level class breaks too.</li>
+<li><strong>Hard to test:</strong> with a real email sender, you could not test the service without sending real emails.</li>
+</ul></div>
+<div class="good"><h3>✓ Follows DIP</h3>
+<pre data-name="d_good">interface MessageSender {
+    void send(String msg);
+}
+
+class EmailSender implements MessageSender {
+    public void send(String msg) {
+        System.out.println("Email: " + msg);
+    }
+}
+
+class SmsSender implements MessageSender {
+    public void send(String msg) {
+        System.out.println("SMS: " + msg);
+    }
+}
+
+class NotificationService {
+    private MessageSender sender;
+
+    NotificationService(MessageSender sender) {
+        this.sender = sender;
+    }
+
+    void notifyUser(String msg) {
+        sender.send(msg);
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        new NotificationService(new EmailSender())
+            .notifyUser("Hello");
+        new NotificationService(new SmsSender())
+            .notifyUser("Hello");
+    }
+}</pre>
+<p><strong>How it works:</strong> the service only knows the interface. The real sender is passed through the constructor, so any sender fits.</p>
+<ul>
+<li><strong>Step 1:</strong> the <code>MessageSender</code> interface says what is needed: a <code>send()</code> method.</li>
+<li><strong>Step 2:</strong> <code>EmailSender</code> and <code>SmsSender</code> each implement it in their own way.</li>
+<li><strong>Step 3:</strong> <code>main</code> chooses the sender and passes it in. This is called constructor injection.</li>
+<li><strong>Why "inversion":</strong> before, the service pointed to <code>EmailSender</code>. Now the service and the senders both point to the interface, so the low-level class's dependency is flipped upward.</li>
+<li><strong>Real life:</strong> a wall socket doesn't care whether you plug in a fan or a charger, as long as the plug fits. The interface is the socket shape.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="comp">
+<h2>Composition: strong "has-a"</h2>
+<p class="say"><strong>Say this:</strong> Composition is a strong has-a relationship where the whole owns the part. The part cannot exist independently, so when the whole is destroyed, the part goes with it. Example: a House and its Rooms.</p>
+<p>In code, look for the whole <strong>creating the part itself</strong> with <code>new</code> and keeping it private. In UML it is a <strong>filled diamond ◆</strong> on the whole's side.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Breaks composition</h3>
+<pre data-name="comp_bad">class Room {
+    String name;
+    Room(String name) { this.name = name; }
+}
+
+class House {
+    private Room room;
+
+    // the room comes from outside
+    House(Room room) {
+        this.room = room;
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        Room r = new Room("Kitchen");
+        House h1 = new House(r);
+        House h2 = new House(r); // shared room?!
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> the room lives outside the house, and two houses share one kitchen. The house does not own it.</p></div>
+<div class="good"><h3>✓ Proper composition</h3>
+<pre data-name="comp_good">class Room {
+    String name;
+    Room(String name) { this.name = name; }
+}
+
+class House {
+    private Room room;
+
+    // the house creates its own room
+    House() {
+        this.room = new Room("Kitchen");
+    }
+
+    void show() {
+        System.out.println("House has " + room.name);
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        House h = new House();
+        h.show();
+        h = null; // house gone, so its room is too
+    }
+}</pre>
+<p><strong>How it works:</strong> only the house holds a reference to the room. When the house is unreachable, so is the room, and both can be garbage collected.</p></div>
+</div>
+</section>
+
+<section id="agg">
+<h2>Aggregation: weak "has-a"</h2>
+<p class="say"><strong>Say this:</strong> Aggregation is a weak has-a relationship where the whole uses the part but does not own its lifetime. The part can exist independently. Example: a Department and its Teachers.</p>
+<p>In code, look for the part being <strong>created outside and passed in</strong>. In UML it is an <strong>empty diamond ◇</strong> on the whole's side.</p>
+<div class="pair">
+<div class="bad"><h3>✗ Breaks aggregation</h3>
+<pre data-name="agg_bad">class Teacher {
+    String name;
+    Teacher(String name) { this.name = name; }
+}
+
+class Department {
+    private Teacher teacher;
+
+    // the department creates the teacher
+    Department() {
+        this.teacher = new Teacher("Ram");
+    }
+}</pre>
+<p><strong>Why it is wrong:</strong> this is really composition. If the department closes, the teacher disappears too, which makes no sense in real life.</p></div>
+<div class="good"><h3>✓ Proper aggregation</h3>
+<pre data-name="agg_good">class Teacher {
+    String name;
+    Teacher(String name) { this.name = name; }
+}
+
+class Department {
+    private Teacher teacher;
+
+    // the teacher comes from outside
+    Department(Teacher teacher) {
+        this.teacher = teacher;
+    }
+
+    void show() {
+        System.out.println("Teacher: " + teacher.name);
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        Teacher t = new Teacher("Ram");
+        Department d = new Department(t);
+        d.show();
+        d = null; // department gone
+        System.out.println(t.name + " still exists");
+    }
+}</pre>
+<p><strong>How it works:</strong> <code>main</code> still holds the teacher, so it survives after the department is gone. It could also join another department.</p></div>
+</div>
+</section>
+
+<section id="diff">
+<h2>Composition vs Aggregation</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Composition</th><th>Aggregation</th></tr>
+<tr><th>Relationship</th><td>Strong has-a</td><td>Weak has-a</td></tr>
+<tr><th>Ownership</th><td>Whole owns the part</td><td>Whole only uses the part</td></tr>
+<tr><th>If the whole is destroyed</th><td>Part is destroyed too</td><td>Part survives</td></tr>
+<tr><th>Where the part is created</th><td>Usually inside the whole</td><td>Usually outside, then passed in</td></tr>
+<tr><th>Can the part be shared?</th><td>No</td><td>Yes</td></tr>
+<tr><th>UML</th><td>Filled diamond ◆</td><td>Empty diamond ◇</td></tr>
+<tr><th>Examples</th><td>House and Room, Order and OrderItem</td><td>Department and Teacher, Team and Player</td></tr>
+</table></div>
+<p style="margin-top:16px"><strong>Quick trick:</strong> ask "if I delete the whole, does the part still make sense?" No means composition. Yes means aggregation.</p>
+</section>
+
+<section id="qa">
+<h2>Likely viva questions</h2>
+<p>Answer out loud first, then click to check.</p>
+<details><summary>What is the difference between inheritance and composition?</summary><p>Inheritance is an "is-a" relationship using <code>extends</code>: a Dog is an Animal. Composition is a "has-a" relationship using a field: a House has a Room.</p></details>
+<details><summary>Why do people say "prefer composition over inheritance"?</summary><p>Inheritance tightly couples the child to its parent, so a parent change can break children. With composition, parts can be swapped more easily, and Java classes can only extend one class anyway. Inheritance is still fine for a true is-a relationship.</p></details>
+<details><summary>What is association?</summary><p>Any relationship where one class is connected to another. Aggregation and composition are both special forms of association: association is the general one, aggregation is stronger, composition is the strongest.</p></details>
+<details><summary>If the part is passed through the constructor, is it always aggregation?</summary><p>No. It is a strong hint, but what really decides it is ownership and lifetime. If the whole takes full ownership of the part and nobody else uses it, it can still be composition.</p></details>
+<details><summary>How are OCP and DIP different? Both use interfaces.</summary><p>OCP is about the goal: adding features without modifying existing code. DIP is about the direction of dependency: high-level code should depend on abstractions. Following DIP often helps you achieve OCP.</p></details>
+<details><summary>How are LSP and ISP different?</summary><p>LSP is about a child correctly behaving like its parent type. ISP is about keeping interfaces small so classes don't get methods they don't need. A fat interface often leads to LSP problems too, because classes end up throwing exceptions for unwanted methods.</p></details>
+<details><summary>Is dependency inversion the same as dependency injection?</summary><p>No. Dependency inversion is the principle: depend on abstractions. Dependency injection is a technique: pass the dependency in from outside, for example through a constructor. Injection helps you follow the principle.</p></details>
+<details><summary>Does SRP mean a class should have only one method?</summary><p>No. A class can have many methods as long as they all serve the same responsibility.</p></details>
+<details><summary>Can you give another example of an LSP violation?</summary><p>Square extending Rectangle. Setting the width of a Square also changes its height, so code that expects a Rectangle's width and height to change independently gets the wrong area.</p></details>
+<details><summary>Which OOP concepts does SOLID rely on?</summary><p>Mainly abstraction and polymorphism (interfaces and overriding), along with encapsulation and inheritance.</p></details>
+<details><summary>Are there disadvantages to SOLID?</summary><p>Yes. It can create many extra classes and interfaces, which is overkill for a very small program. Use it where the code is likely to change.</p></details>
+</section>
+</main>
+<script>
+// Small Java highlighter: comments, strings, then keywords
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const re = /(\/\/.*)|("(?:\\.|[^"\\])*")|\b(class|interface|extends|implements|public|private|static|void|int|double|boolean|return|if|else|new|this|throw|null)\b/g;
+const phone = matchMedia('(max-width:600px)').matches;
+document.querySelectorAll('pre').forEach(p => {
+  let t = p.textContent;
+  if (phone) t = t.replace(/^ +/gm, s => s.slice(s.length / 2)); // tighter indent on phones
+  let out = '', last = 0;
+  for (const m of t.matchAll(re)) {
+    out += esc(t.slice(last, m.index)) + `<span class="${m[1] ? 'c' : m[2] ? 's' : 'k'}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  p.innerHTML = out + esc(t.slice(last));
+});
+</script>
+</body>
+</html>
